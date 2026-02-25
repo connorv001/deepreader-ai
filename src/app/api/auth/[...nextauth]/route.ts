@@ -1,6 +1,20 @@
 import NextAuth from "next-auth";
 import { authOptions } from "@/lib/auth";
 
-const handler = NextAuth(authOptions);
+const authHandler = NextAuth(authOptions);
 
-export { handler as GET, handler as POST };
+// Proper App Router handler with context for NextAuth
+// The context contains params with the nextauth array for dynamic routes
+export async function GET(
+  req: Request,
+  context: { params: { nextauth: string[] } }
+) {
+  return authHandler(req, context);
+}
+
+export async function POST(
+  req: Request,
+  context: { params: { nextauth: string[] } }
+) {
+  return authHandler(req, context);
+}

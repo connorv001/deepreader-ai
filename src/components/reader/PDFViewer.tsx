@@ -36,7 +36,8 @@ export default function PDFViewer({
         setError(null);
 
         const pdfjsLib = await import("pdfjs-dist");
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+        // Use local worker from public folder
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "/libs/pdf.worker.min.mjs";
 
         const loadingTask = pdfjsLib.getDocument(fileUrl);
         const pdf = await loadingTask.promise;

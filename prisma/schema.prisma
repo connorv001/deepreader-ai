@@ -20,8 +20,7 @@ model Account {
   scope             String?
   id_token          String?
   session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -31,8 +30,7 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
@@ -42,9 +40,9 @@ model User {
   emailVerified DateTime?
   image         String?
   accounts      Account[]
-  sessions      Session[]
-  documents     Document[]
   chats         Chat[]
+  documents     Document[]
+  sessions      Session[]
 }
 
 model VerificationToken {
@@ -56,21 +54,20 @@ model VerificationToken {
 }
 
 model Document {
-  id          String   @id @default(cuid())
-  title       String
-  fileName    String
-  fileType    String   // "pdf" | "epub"
-  filePath    String
-  fileSize    Int
-  totalPages  Int      @default(0)
-  lastPage    Int      @default(1)
-  summary     String?
-  userId      String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chats Chat[]
+  id         String   @id @default(cuid())
+  title      String
+  fileName   String
+  fileType   String
+  filePath   String
+  fileSize   Int
+  totalPages Int      @default(0)
+  lastPage   Int      @default(1)
+  summary    String?
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  chats      Chat[]
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Chat {
@@ -78,19 +75,17 @@ model Chat {
   documentId String
   userId     String
   createdAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
   messages   ChatMessage[]
-
-  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model ChatMessage {
   id        String   @id @default(cuid())
   chatId    String
-  role      String   // "user" | "assistant"
+  role      String
   content   String
-  page      Int?     // which page the user was on when they sent this
+  page      Int?
   createdAt DateTime @default(now())
-
-  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
 }
